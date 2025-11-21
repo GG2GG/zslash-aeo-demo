@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEO Demo - Agent Experience Optimization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .score-number {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f5f5f5;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .topic-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tag {
+            padding: 0.5rem 1rem;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .suggestions {
+            list-style: none;
+        }
+
+        .suggestions li {
+            padding: 1rem;
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .search-section {
+            margin-top: 2rem;
+        }
+
+        .search-results {
+            margin-top: 1rem;
+        }
+
+        .search-result {
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #4caf50;
+        }
+
+        .similarity-score {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #4caf50;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .chunk-text {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .breakdown-item {
+            background: #e8eaf6;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .breakdown-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #5c6bc0;
+        }
+
+        .breakdown-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AEO Demo</h1>
+            <p>Agent Experience Optimization Platform</p>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">Analyze Website for AI Agents</h2>
+            <div class="input-section">
+                <input type="text" id="urlInput" placeholder="Enter website URL (e.g., https://example.com)"
+                    value="https://example.com">
+                <button id="analyzeBtn" onclick="analyzeWebsite()">Analyze for AI</button>
+            </div>
+            <div id="status" class="status hidden"></div>
+        </div>
+
+        <div id="results" class="results">
+            <div class="card">
+                <div class="score-display">
+                    <div class="score-number" id="aeoScore">--</div>
+                    <div class="score-label">AEO Score</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="pagesAnalyzed">--</div>
+                        <div class="stat-label">Pages Analyzed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalChunks">--</div>
+                        <div class="stat-label">Content Chunks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalVectors">--</div>
+                        <div class="stat-label">Vector Embeddings</div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">📊 Content Structure</h3>
+                <div class="breakdown-grid" id="structureBreakdown"></div>
+
+                <h3 class="section-title">🎯 AEO Score Breakdown</h3>
+                <div class="breakdown-grid" id="scoringBreakdown"></div>
+
+                <h3 class="section-title">🔍 Detected Topics</h3>
+                <div class="topic-tags" id="topics"></div>
+
+                <h3 class="section-title">💡 AI Optimization Suggestions</h3>
+                <ul class="suggestions" id="suggestions"></ul>
+            </div>
+
+            <div class="card search-section">
+                <h2 class="section-title">🔎 Semantic Search</h2>
+                <div class="input-section">
+                    <input type="text" id="searchInput" placeholder="Ask anything about this website...">
+                    <button onclick="searchContent()">Search</button>
+                </div>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let analyzing = false;
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.classList.remove('hidden');
+        }
+
+        async function analyzeWebsite() {
+            const url = document.getElementById('urlInput').value.trim();
+
+            if (!url) {
+                showStatus('Please enter a URL', 'error');
+                return;
+            }
+
+            if (analyzing) return;
+            analyzing = true;
+
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Analyzing...';
+
+            showStatus('Analyzing website... This may take 30-60 seconds.', 'info');
+            document.getElementById('results').classList.remove('active');
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(error);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+
+                if (data.low_confidence) {
+                    showStatus('Analysis complete (Low confidence - limited content)', 'info');
+                } else {
+                    showStatus('Analysis complete!', 'success');
+                }
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+            } finally {
+                analyzing = false;
+                btn.disabled = false;
+                btn.textContent = 'Analyze for AI';
+            }
+        }
+
+        function displayResults(data) {
+            document.getElementById('aeoScore').textContent = data.aeo_score;
+            document.getElementById('pagesAnalyzed').textContent = data.pages_analyzed;
+            document.getElementById('totalChunks').textContent = data.total_chunks;
+            document.getElementById('totalVectors').textContent = data.total_vectors;
+
+            // Display structure breakdown
+            const breakdown = data.structure_breakdown;
+            const breakdownHtml = `
+                <div class="breakdown-item">
+                    <div class="breakdown-number">${breakdown.titles}</div>
+                    <div class="breakdown-label">Titles</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-number">${breakdown.headings}</div>
+                    <div class="breakdown-label">Headings</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-number">${breakdown.paragraphs}</div>
+                    <div class="breakdown-label">Paragraphs</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-number">${breakdown.lists}</div>
+                    <div class="breakdown-label">Lists</div>
+                </div>
+            `;
+            document.getElementById('structureBreakdown').innerHTML = breakdownHtml;
+
+            // Display scoring breakdown (new in V2)
+            const scoring = data.scoring_breakdown;
+            const scoringHtml = `
+                <div class="breakdown-item">
+                    <div class="breakdown-number">${scoring.structure_score}/30</div>
+                    <div class="breakdown-label">Structure</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-number">${scoring.coverage_score}/25</div>
+                    <div class="breakdown-label">Coverage</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-number">${scoring.coherence_score}/25</div>
+                    <div class="breakdown-label">Coherence</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-number">${scoring.agent_friendliness_score}/20</div>
+                    <div class="breakdown-label">Agent Friendly</div>
+                </div>
+            `;
+            document.getElementById('scoringBreakdown').innerHTML = scoringHtml;
+
+            // Display topics
+            const topicsHtml = data.topics.map(topic => `<span class="tag">${topic}</span>`).join('');
+            document.getElementById('topics').innerHTML = topicsHtml || '<span class="tag">No topics detected</span>';
+
+            // Display suggestions
+            const suggestionsHtml = data.suggestions.map(s => `<li>${s}</li>`).join('');
+            document.getElementById('suggestions').innerHTML = suggestionsHtml;
+
+            document.getElementById('results').classList.add('active');
+        }
+
+        async function searchContent() {
+            const query = document.getElementById('searchInput').value.trim();
+
+            if (!query) return;
+
+            const resultsDiv = document.getElementById('searchResults');
+            resultsDiv.innerHTML = '<p>Searching...</p>';
+
+            try {
+                const response = await fetch(`/search?query=${encodeURIComponent(query)}`);
+
+                if (!response.ok) {
+                    throw new Error('Search failed');
+                }
+
+                const results = await response.json();
+                displaySearchResults(results);
+            } catch (error) {
+                resultsDiv.innerHTML = `<p style="color: red;">Search error: ${error.message}</p>`;
+            }
+        }
+
+        function displaySearchResults(results) {
+            const resultsDiv = document.getElementById('searchResults');
+
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<p>No results found.</p>';
+                return;
+            }
+
+            const html = results.map(result => `
+                <div class="search-result">
+                    <div class="similarity-score">${(result.similarity * 100).toFixed(1)}% match</div>
+                    <div class="chunk-text">${result.chunk}</div>
+                </div>
+            `).join('');
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Allow Enter key to trigger actions
+        document.getElementById('urlInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') analyzeWebsite();
+        });
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchContent();
+        });
+    </script>
+</body>
+
+</html>
