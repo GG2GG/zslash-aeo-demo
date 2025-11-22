@@ -1,0 +1,2 @@
+fn(axum::extract::State<AppState>, Query<SearchQuery>) -> impl Future<Output = Result<Json<Vec<SearchResult>>, (axum::http::StatusCode, std::string::String)>> {search_handler}
+fn(axum::extract::State<AppState>, Query<SearchQuery>) -> impl Future<Output = Result<Json<Vec<SearchResult>>, (axum::http::StatusCode, std::string::String)>> {search_handler}: Handler<_, _>

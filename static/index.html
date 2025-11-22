@@ -4,245 +4,338 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AEO Demo - Agent Experience Optimization</title>
+    <title>AEO V3 Platform</title>
     <style>
+        :root {
+            --bg: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --border: #334155;
+            --success: #22c55e;
+            --warning: #eab308;
+            --danger: #ef4444;
+        }
+
         * {
+            box-sizing: border_box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 2rem;
-            color: #333;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 3rem;
-        }
-
-        .header h1 {
-            font-size: 3rem;
-            font-weight: 800;
-            margin-bottom: 0.5rem;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .header p {
-            font-size: 1.2rem;
-            opacity: 0.9;
-        }
-
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-        }
-
-        .input-section {
+            background: var(--bg);
+            color: var(--text);
             display: flex;
-            gap: 1rem;
-            margin-bottom: 1rem;
+            height: 100vh;
+            overflow: hidden;
         }
 
-        input[type="text"] {
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        .brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .site-list {
             flex: 1;
-            padding: 1rem;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: border-color 0.3s;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
         }
 
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        button {
-            padding: 1rem 2rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
+        .site-item {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
         }
 
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        .site-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg);
+            object-fit: cover;
+            border: 1px solid var(--border);
         }
 
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
+        .site-info {
+            flex: 1;
+            overflow: hidden;
         }
 
-        .status {
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            font-weight: 500;
+        .site-item:hover {
+            background: rgba(255, 255, 255, 0.05);
         }
 
-        .status.info {
-            background: #e3f2fd;
-            color: #1976d2;
+        .site-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--primary);
         }
 
-        .status.success {
-            background: #e8f5e9;
-            color: #388e3c;
-        }
-
-        .status.error {
-            background: #ffebee;
-            color: #d32f2f;
-        }
-
-        .results {
-            display: none;
-        }
-
-        .results.active {
+        .site-name {
+            font-weight: 600;
             display: block;
         }
 
-        .score-display {
-            text-align: center;
-            padding: 2rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 12px;
+        .site-domain {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .add-site-btn {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: var(--primary);
             color: white;
-            margin-bottom: 2rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
         }
 
-        .score-number {
-            font-size: 5rem;
-            font-weight: 800;
-            line-height: 1;
+        .add-site-btn:hover {
+            background: var(--primary-hover);
         }
 
-        .score-label {
-            font-size: 1.5rem;
-            opacity: 0.9;
-            margin-top: 0.5rem;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .stat-card {
-            background: #f5f5f5;
-            padding: 1.5rem;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .stat-number {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #667eea;
-        }
-
-        .stat-label {
-            color: #666;
-            margin-top: 0.5rem;
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            color: #333;
-        }
-
-        .topic-tags {
+        /* Main Content */
+        .main {
+            flex: 1;
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 2rem;
+            flex-direction: column;
+            overflow: hidden;
         }
 
-        .tag {
-            padding: 0.5rem 1rem;
-            background: #667eea;
-            color: white;
-            border-radius: 20px;
+        .header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            padding: 0 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .tab {
+            padding: 1rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
             font-weight: 500;
         }
 
-        .suggestions {
-            list-style: none;
+        .tab.active {
+            color: var(--primary);
+            border-color: var(--primary);
         }
 
-        .suggestions li {
-            padding: 1rem;
-            background: #fff3e0;
-            border-left: 4px solid #ff9800;
+        .tab:hover {
+            color: var(--text);
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        /* Components */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .score-big {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1;
             margin-bottom: 0.5rem;
-            border-radius: 4px;
         }
 
-        .search-section {
-            margin-top: 2rem;
+        .score-label {
+            color: var(--text-muted);
         }
 
-        .search-results {
-            margin-top: 1rem;
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
         }
 
-        .search-result {
-            padding: 1rem;
-            background: #f9f9f9;
-            border-radius: 8px;
-            margin-bottom: 0.5rem;
-            border-left: 4px solid #4caf50;
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
         }
 
-        .similarity-score {
+        .badge {
             display: inline-block;
-            padding: 0.25rem 0.5rem;
-            background: #4caf50;
-            color: white;
-            border-radius: 4px;
-            font-size: 0.9rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
             font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            margin-right: 0.5rem;
             margin-bottom: 0.5rem;
         }
 
-        .chunk-text {
-            color: #555;
-            line-height: 1.6;
+        .input-group {
+            margin-bottom: 1rem;
         }
 
-        .loading {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .checklist-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .icon {
+            font-size: 1.25rem;
+        }
+
+        pre {
+            background: #000;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            color: #a5b4fc;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
             border-radius: 50%;
-            border-top-color: white;
             animation: spin 1s linear infinite;
         }
 
@@ -251,269 +344,416 @@
                 transform: rotate(360deg);
             }
         }
-
-        .hidden {
-            display: none;
-        }
-
-        .breakdown-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .breakdown-item {
-            background: #e8eaf6;
-            padding: 1rem;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .breakdown-number {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #5c6bc0;
-        }
-
-        .breakdown-label {
-            color: #666;
-            font-size: 0.9rem;
-            margin-top: 0.25rem;
-        }
     </style>
 </head>
 
 <body>
-    <div class="container">
+
+    <div class="sidebar">
+        <div class="brand">⚡ AEO <span>V3</span></div>
+        <div class="site-list" id="siteList">
+            <!-- Sites injected here -->
+        </div>
+        <button class="add-site-btn" onclick="showAddSiteModal()">+ Add New Site</button>
+    </div>
+
+    <div class="main">
         <div class="header">
-            <h1>🤖 AEO Demo</h1>
-            <p>Agent Experience Optimization Platform</p>
+            <div>
+                <div class="page-title" id="currentSiteName">Select a Site</div>
+                <div style="color: var(--text-muted); font-size: 0.875rem;" id="currentSiteDomain"></div>
+            </div>
+            <div class="actions" id="siteActions" style="display:none;">
+                <button class="btn btn-outline" onclick="reScanSite()">🔄 Re-Scan</button>
+                <button class="btn btn-outline" style="border-color: var(--danger); color: var(--danger);"
+                    onclick="deleteSite()">🗑️ Delete</button>
+            </div>
         </div>
 
-        <div class="card">
-            <h2 class="section-title">Analyze Website for AI Agents</h2>
-            <div class="input-section">
-                <input type="text" id="urlInput" placeholder="Enter website URL (e.g., https://example.com)"
-                    value="https://example.com">
-                <button id="analyzeBtn" onclick="analyzeWebsite()">Analyze for AI</button>
-            </div>
-            <div id="status" class="status hidden"></div>
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('overview')">Overview</div>
+            <div class="tab" onclick="switchTab('gaps')">Gaps & Actions</div>
+            <div class="tab" onclick="switchTab('simulator')">AI Simulator</div>
+            <div class="tab" onclick="switchTab('blueprint')">Blueprint Tool</div>
         </div>
 
-        <div id="results" class="results">
-            <div class="card">
-                <div class="score-display">
-                    <div class="score-number" id="aeoScore">--</div>
-                    <div class="score-label">AEO Score</div>
+        <div class="content-area">
+            <!-- OVERVIEW TAB -->
+            <div id="overview" class="panel active">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>AEO Score</h3>
+                        <div class="score-big" id="aeoScore">--</div>
+                        <div class="score-label">out of 100</div>
+                        <div
+                            style="margin-top: 1rem; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;">
+                            <div id="scoreBar"
+                                style="height: 100%; width: 0%; background: var(--primary); transition: width 1s;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>AI Persona (What AI thinks you are)</h3>
+                        <p id="aiPersona" style="font-size: 1.1rem; line-height: 1.6;">--</p>
+                    </div>
                 </div>
-
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-number" id="pagesAnalyzed">--</div>
-                        <div class="stat-label">Pages Analyzed</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number" id="totalChunks">--</div>
-                        <div class="stat-label">Content Chunks</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number" id="totalVectors">--</div>
-                        <div class="stat-label">Vector Embeddings</div>
-                    </div>
+                <div class="card">
+                    <h3>Brand Intent (What you want to be known for)</h3>
+                    <p id="brandIntent" style="color: var(--text-muted);">--</p>
                 </div>
-
-                <h3 class="section-title">📊 Content Structure</h3>
-                <div class="breakdown-grid" id="structureBreakdown"></div>
-
-                <h3 class="section-title">🎯 AEO Score Breakdown</h3>
-                <div class="breakdown-grid" id="scoringBreakdown"></div>
-
-                <h3 class="section-title">🔍 Detected Topics</h3>
-                <div class="topic-tags" id="topics"></div>
-
-                <h3 class="section-title">💡 AI Optimization Suggestions</h3>
-                <ul class="suggestions" id="suggestions"></ul>
+                <div class="card">
+                    <h3>Identified Topics</h3>
+                    <div id="topicsList">--</div>
+                </div>
             </div>
 
-            <div class="card search-section">
-                <h2 class="section-title">🔎 Semantic Search</h2>
-                <div class="input-section">
-                    <input type="text" id="searchInput" placeholder="Ask anything about this website...">
-                    <button onclick="searchContent()">Search</button>
+            <!-- GAPS TAB -->
+            <div id="gaps" class="panel">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>🚨 Main Gaps</h3>
+                        <div id="mainGapsList">--</div>
+                    </div>
+                    <div class="card">
+                        <h3>✅ Top Actions</h3>
+                        <div id="topActionsList">--</div>
+                    </div>
                 </div>
-                <div class="search-results" id="searchResults"></div>
+                <div class="card">
+                    <h3>Detailed Breakdown</h3>
+                    <pre id="breakdownJson">--</pre>
+                </div>
+            </div>
+
+            <!-- SIMULATOR TAB -->
+            <div id="simulator" class="panel">
+                <div class="card">
+                    <h3>Simulate AI Recommendation</h3>
+                    <div class="input-group">
+                        <input type="text" id="simQuery" placeholder="e.g., 'Best sustainable sneakers for running'">
+                    </div>
+                    <button class="btn" onclick="runSimulation()">Ask AI Assistant</button>
+                </div>
+                <div id="simResult" class="card" style="display:none; border-color: var(--primary);">
+                    <h3>AI Answer</h3>
+                    <p id="simAnswer" style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 1rem;">--</p>
+                    <div
+                        style="display:flex; justify-content: space-between; font-size: 0.875rem; color: var(--text-muted);">
+                        <span>Confidence: <b id="simConfidence">--</b></span>
+                    </div>
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                        <div style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem;">Supporting
+                            Chunks</div>
+                        <div id="simChunks" style="font-size: 0.875rem; color: var(--text-muted);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLUEPRINT TAB -->
+            <div id="blueprint" class="panel">
+                <div class="card">
+                    <h3>Generate AEO Blueprint</h3>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Brand Name</label>
+                            <input type="text" id="bpBrand">
+                        </div>
+                        <div class="input-group">
+                            <label>Industry</label>
+                            <input type="text" id="bpIndustry">
+                        </div>
+                        <div class="input-group">
+                            <label>Product Type</label>
+                            <input type="text" id="bpProduct">
+                        </div>
+                        <div class="input-group">
+                            <label>Tone</label>
+                            <select id="bpTone">
+                                <option value="premium">Premium</option>
+                                <option value="bold">Bold</option>
+                                <option value="friendly">Friendly</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Target Audience</label>
+                        <input type="text" id="bpAudience">
+                    </div>
+                    <button class="btn" onclick="generateBlueprint()">Generate Blueprint JSON</button>
+                </div>
+                <div id="bpResult" class="card" style="display:none;">
+                    <h3>Blueprint JSON</h3>
+                    <pre id="bpJson"></pre>
+                </div>
             </div>
         </div>
     </div>
 
-    <script>
-        let analyzing = false;
+    <!-- Add Site Modal -->
+    <div id="addSiteModal" class="loading-overlay">
+        <div class="card" style="width: 400px;">
+            <h3>Add New Site</h3>
+            <div class="input-group">
+                <label>Site Name</label>
+                <input type="text" id="newSiteName" placeholder="e.g. My Brand">
+            </div>
+            <div class="input-group">
+                <label>URL</label>
+                <input type="text" id="newSiteUrl" placeholder="https://example.com">
+            </div>
+            <div style="display:flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn" onclick="analyzeNewSite()">Analyze & Add</button>
+            </div>
+        </div>
+    </div>
 
-        function showStatus(message, type) {
-            const status = document.getElementById('status');
-            status.textContent = message;
-            status.className = `status ${type}`;
-            status.classList.remove('hidden');
+    <div id="globalLoader" class="loading-overlay">
+        <div style="text-align: center;">
+            <div class="spinner" style="margin: 0 auto 1rem;"></div>
+            <div id="loaderText">Processing...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentSiteId = null;
+        let currentSite = null;
+        let currentPage = null;
+
+        // Init
+        fetchSites();
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+            document.querySelector(`.tab[onclick="switchTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
         }
 
-        async function analyzeWebsite() {
-            const url = document.getElementById('urlInput').value.trim();
+        async function fetchSites() {
+            const res = await fetch('http://localhost:3000/sites');
+            const sites = await res.json();
+            const list = document.getElementById('siteList');
+            list.innerHTML = sites.map(s => `
+            <div class="site-item ${currentSiteId === s.id ? 'active' : ''}" onclick="selectSite(${s.id})">
+                <span class="site-name">${s.name || s.domain}</span>
+                <span class="site-domain">${s.domain}</span>
+            </div>
+        `).join('');
+        }
 
-            if (!url) {
-                showStatus('Please enter a URL', 'error');
-                return;
+        async function selectSite(id) {
+            currentSiteId = id;
+            fetchSites(); // Refresh active state
+
+            // Fetch site details
+            const res = await fetch(`http://localhost:3000/site/${id}`);
+            currentSite = await res.json();
+
+            document.getElementById('currentSiteName').innerText = currentSite.name || currentSite.domain;
+            document.getElementById('currentSiteDomain').innerText = currentSite.domain;
+            document.getElementById('siteActions').style.display = 'flex';
+
+            // Fetch pages to get latest analysis
+            const pagesRes = await fetch(`http://localhost:3000/site/${id}/pages`);
+            const pages = await pagesRes.json();
+
+            if (pages.length > 0) {
+                currentPage = pages[0]; // Latest page
+                loadAnalysis(currentPage.id);
+            } else {
+                // No pages analyzed?
+                alert('No analysis found for this site.');
             }
+        }
 
-            if (analyzing) return;
-            analyzing = true;
+        async function loadAnalysis(pageId) {
+            try {
+                const res = await fetch(`http://localhost:3000/page/${pageId}/analysis`);
+                if (res.ok) {
+                    const data = await res.json();
+                    renderAnalysis(data);
+                } else {
+                    console.warn('Analysis not found for page', pageId);
+                    // Clear UI or show empty state
+                    document.getElementById('aeoScore').innerText = '--';
+                    document.getElementById('scoreBar').style.width = '0%';
+                    document.getElementById('aiPersona').innerText = 'No analysis data available.';
+                }
+            } catch (e) {
+                console.error('Failed to load analysis', e);
+            }
+        }
 
-            const btn = document.getElementById('analyzeBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="loading"></span> Analyzing...';
+        function showAddSiteModal() { document.getElementById('addSiteModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('addSiteModal').style.display = 'none'; }
 
-            showStatus('Analyzing website... This may take 30-60 seconds.', 'info');
-            document.getElementById('results').classList.remove('active');
+        const API_KEY = "aeo_demo_key"; // Hardcoded for demo
+
+        async function analyzeNewSite() {
+            const name = document.getElementById('newSiteName').value;
+            const url = document.getElementById('newSiteUrl').value;
+
+            if (!url) return alert('URL is required');
+
+            closeModal();
+            document.getElementById('globalLoader').style.display = 'flex';
+            document.getElementById('loaderText').innerText = 'Analyzing Site... (This may take 30s)';
 
             try {
-                const response = await fetch('/analyze', {
+                const res = await fetch('http://localhost:3000/analyze', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url })
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': API_KEY
+                    },
+                    body: JSON.stringify({ url, site_name: name })
                 });
 
-                if (!response.ok) {
-                    const error = await response.text();
-                    throw new Error(error);
-                }
+                if (!res.ok) throw new Error(await res.text());
+                const result = await res.json();
 
-                const data = await response.json();
-                displayResults(data);
+                // Refresh list and select
+                await fetchSites();
+                await selectSite(result.site_id);
 
-                if (data.low_confidence) {
-                    showStatus('Analysis complete (Low confidence - limited content)', 'info');
-                } else {
-                    showStatus('Analysis complete!', 'success');
-                }
-            } catch (error) {
-                showStatus(`Error: ${error.message}`, 'error');
+                // Populate UI directly from result
+                renderAnalysis(result);
+
+            } catch (e) {
+                alert('Analysis failed: ' + e.message);
             } finally {
-                analyzing = false;
-                btn.disabled = false;
-                btn.textContent = 'Analyze for AI';
+                document.getElementById('globalLoader').style.display = 'none';
             }
         }
 
-        function displayResults(data) {
-            document.getElementById('aeoScore').textContent = data.aeo_score;
-            document.getElementById('pagesAnalyzed').textContent = data.pages_analyzed;
-            document.getElementById('totalChunks').textContent = data.total_chunks;
-            document.getElementById('totalVectors').textContent = data.total_vectors;
+        async function reScanSite() {
+            if (!currentSite) return;
+            // Use the domain or a specific URL? For now re-scan the homepage
+            const url = "https://" + currentSite.domain;
 
-            // Display structure breakdown
-            const breakdown = data.structure_breakdown;
-            const breakdownHtml = `
-                <div class="breakdown-item">
-                    <div class="breakdown-number">${breakdown.titles}</div>
-                    <div class="breakdown-label">Titles</div>
-                </div>
-                <div class="breakdown-item">
-                    <div class="breakdown-number">${breakdown.headings}</div>
-                    <div class="breakdown-label">Headings</div>
-                </div>
-                <div class="breakdown-item">
-                    <div class="breakdown-number">${breakdown.paragraphs}</div>
-                    <div class="breakdown-label">Paragraphs</div>
-                </div>
-                <div class="breakdown-item">
-                    <div class="breakdown-number">${breakdown.lists}</div>
-                    <div class="breakdown-label">Lists</div>
-                </div>
-            `;
-            document.getElementById('structureBreakdown').innerHTML = breakdownHtml;
-
-            // Display scoring breakdown (new in V2)
-            const scoring = data.scoring_breakdown;
-            const scoringHtml = `
-                <div class="breakdown-item">
-                    <div class="breakdown-number">${scoring.structure_score}/30</div>
-                    <div class="breakdown-label">Structure</div>
-                </div>
-                <div class="breakdown-item">
-                    <div class="breakdown-number">${scoring.coverage_score}/25</div>
-                    <div class="breakdown-label">Coverage</div>
-                </div>
-                <div class="breakdown-item">
-                    <div class="breakdown-number">${scoring.coherence_score}/25</div>
-                    <div class="breakdown-label">Coherence</div>
-                </div>
-                <div class="breakdown-item">
-                    <div class="breakdown-number">${scoring.agent_friendliness_score}/20</div>
-                    <div class="breakdown-label">Agent Friendly</div>
-                </div>
-            `;
-            document.getElementById('scoringBreakdown').innerHTML = scoringHtml;
-
-            // Display topics
-            const topicsHtml = data.topics.map(topic => `<span class="tag">${topic}</span>`).join('');
-            document.getElementById('topics').innerHTML = topicsHtml || '<span class="tag">No topics detected</span>';
-
-            // Display suggestions
-            const suggestionsHtml = data.suggestions.map(s => `<li>${s}</li>`).join('');
-            document.getElementById('suggestions').innerHTML = suggestionsHtml;
-
-            document.getElementById('results').classList.add('active');
+            document.getElementById('globalLoader').style.display = 'flex';
+            try {
+                const res = await fetch('http://localhost:3000/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': API_KEY
+                    },
+                    body: JSON.stringify({ url, site_name: currentSite.name })
+                });
+                if (!res.ok) throw new Error(await res.text());
+                const result = await res.json();
+                renderAnalysis(result);
+            } catch (e) {
+                alert('Re-scan failed: ' + e.message);
+            } finally {
+                document.getElementById('globalLoader').style.display = 'none';
+            }
         }
 
-        async function searchContent() {
-            const query = document.getElementById('searchInput').value.trim();
+        function renderAnalysis(data) {
+            document.getElementById('aeoScore').innerText = data.aeo_score;
+            document.getElementById('scoreBar').style.width = data.aeo_score + '%';
 
-            if (!query) return;
+            if (data.business_insights) {
+                document.getElementById('aiPersona').innerText = data.business_insights.ai_persona;
+                document.getElementById('brandIntent').innerText = data.business_insights.brand_intent;
 
-            const resultsDiv = document.getElementById('searchResults');
-            resultsDiv.innerHTML = '<p>Searching...</p>';
+                document.getElementById('mainGapsList').innerHTML = data.business_insights.main_gaps.map(g =>
+                    `<div class="checklist-item"><span class="icon">⚠️</span> ${g}</div>`
+                ).join('');
+
+                document.getElementById('topActionsList').innerHTML = data.business_insights.top_actions.map(a =>
+                    `<div class="checklist-item"><span class="icon">⚡</span> ${a}</div>`
+                ).join('');
+            }
+
+            document.getElementById('topicsList').innerHTML = data.topics.map(t =>
+                `<span class="badge">${t}</span>`
+            ).join('');
+
+            document.getElementById('breakdownJson').innerText = JSON.stringify(data.scoring_breakdown, null, 2);
+        }
+
+        async function runSimulation() {
+            const query = document.getElementById('simQuery').value;
+            if (!query || !currentSiteId) return;
+
+            document.getElementById('simResult').style.display = 'none';
+            document.getElementById('globalLoader').style.display = 'flex';
+            document.getElementById('loaderText').innerText = 'Simulating AI Response...';
 
             try {
-                const response = await fetch(`/search?query=${encodeURIComponent(query)}`);
+                const res = await fetch('http://localhost:3000/simulate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': API_KEY
+                    },
+                    body: JSON.stringify({ site_id: currentSiteId, query })
+                });
+                if (!res.ok) throw new Error(await res.text());
+                const data = await res.json();
 
-                if (!response.ok) {
-                    throw new Error('Search failed');
-                }
+                document.getElementById('simAnswer').innerText = data.likely_answer;
+                document.getElementById('simConfidence').innerText = (data.confidence * 100).toFixed(1) + '%';
+                document.getElementById('simChunks').innerHTML = data.supporting_chunks.map(c =>
+                    `<div style="margin-bottom:0.5rem; padding-left:0.5rem; border-left:2px solid var(--border);">${c.substring(0, 150)}...</div>`
+                ).join('');
 
-                const results = await response.json();
-                displaySearchResults(results);
-            } catch (error) {
-                resultsDiv.innerHTML = `<p style="color: red;">Search error: ${error.message}</p>`;
+                document.getElementById('simResult').style.display = 'block';
+            } catch (e) {
+                alert('Simulation failed: ' + e.message);
+            } finally {
+                document.getElementById('globalLoader').style.display = 'none';
             }
         }
 
-        function displaySearchResults(results) {
-            const resultsDiv = document.getElementById('searchResults');
+        async function generateBlueprint() {
+            const req = {
+                brand_name: document.getElementById('bpBrand').value,
+                industry: document.getElementById('bpIndustry').value,
+                product_type: document.getElementById('bpProduct').value,
+                tone: document.getElementById('bpTone').value,
+                target_audience: document.getElementById('bpAudience').value
+            };
 
-            if (results.length === 0) {
-                resultsDiv.innerHTML = '<p>No results found.</p>';
-                return;
+            try {
+                const res = await fetch('http://localhost:3000/blueprint', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': API_KEY
+                    },
+                    body: JSON.stringify(req)
+                });
+                if (!res.ok) throw new Error(await res.text());
+                const data = await res.json();
+
+                document.getElementById('bpJson').innerText = JSON.stringify(data, null, 2);
+                document.getElementById('bpResult').style.display = 'block';
+            } catch (e) {
+                alert('Blueprint generation failed: ' + e.message);
             }
-
-            const html = results.map(result => `
-                <div class="search-result">
-                    <div class="similarity-score">${(result.similarity * 100).toFixed(1)}% match</div>
-                    <div class="chunk-text">${result.chunk}</div>
-                </div>
-            `).join('');
-
-            resultsDiv.innerHTML = html;
         }
 
-        // Allow Enter key to trigger actions
-        document.getElementById('urlInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') analyzeWebsite();
-        });
-
-        document.getElementById('searchInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') searchContent();
-        });
+        async function deleteSite() {
+            if (!confirm('Are you sure? This will delete all data for this site.')) return;
+            try {
+                const res = await fetch(`http://localhost:3000/site/${currentSiteId}`, {
+                    method: 'DELETE',
+                    headers: { 'x-api-key': API_KEY }
+                });
+                if (!res.ok) throw new Error(await res.text());
+                location.reload();
+            } catch (e) {
+                alert('Delete failed: ' + e.message);
+            }
+        }
     </script>
+
 </body>
 
 </html>

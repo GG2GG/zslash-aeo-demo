@@ -1,5 +1,5 @@
 use anyhow::Result;
-use scraper::{Html, Selector, ElementRef};
+use scraper::{ElementRef, Html, Selector};
 
 #[derive(Debug, Clone)]
 pub struct PageContent {
@@ -12,27 +12,28 @@ pub struct PageContent {
 
 pub async fn crawl_website(url: &str) -> Result<PageContent> {
     // Fetch HTML
+    tracing::debug!("Fetching URL: {}", url);
     let response = reqwest::get(url).await?;
     let html = response.text().await?;
-    
+
     // Parse HTML
     let document = Html::parse_document(&html);
-    
+
     // Remove noise elements before extraction
     let cleaned_doc = clean_document(&document);
-    
+
     // Extract title
     let title = extract_title(&cleaned_doc);
-    
+
     // Extract headings from semantic areas only
     let headings = extract_headings(&cleaned_doc);
-    
+
     // Extract paragraphs (filtered)
     let paragraphs = extract_paragraphs(&cleaned_doc);
-    
+
     // Extract lists
     let lists = extract_lists(&cleaned_doc);
-    
+
     Ok(PageContent {
         url: url.to_string(),
         title,
@@ -52,36 +53,41 @@ fn clean_document(document: &Html) -> Html {
 fn should_exclude(element: &ElementRef) -> bool {
     // Check element's own tag
     let tag = element.value().name();
-    if matches!(tag, "nav" | "footer" | "header" | "script" | "style" | "aside") {
+    if matches!(
+        tag,
+        "nav" | "footer" | "header" | "script" | "style" | "aside"
+    ) {
         return true;
     }
-    
+
     // Check for noise classes/ids
     if let Some(class) = element.value().attr("class") {
         let class_lower = class.to_lowercase();
-        if class_lower.contains("nav") 
+        if class_lower.contains("nav")
             || class_lower.contains("footer")
             || class_lower.contains("header")
             || class_lower.contains("cookie")
             || class_lower.contains("banner")
             || class_lower.contains("advertisement")
             || class_lower.contains("sidebar")
-            || class_lower.contains("menu") {
+            || class_lower.contains("menu")
+        {
             return true;
         }
     }
-    
+
     if let Some(id) = element.value().attr("id") {
         let id_lower = id.to_lowercase();
-        if id_lower.contains("nav") 
+        if id_lower.contains("nav")
             || id_lower.contains("footer")
             || id_lower.contains("header")
             || id_lower.contains("cookie")
-            || id_lower.contains("sidebar") {
+            || id_lower.contains("sidebar")
+        {
             return true;
         }
     }
-    
+
     false
 }
 
@@ -96,16 +102,16 @@ fn extract_title(document: &Html) -> String {
 
 fn extract_headings(document: &Html) -> Vec<String> {
     let mut headings = Vec::new();
-    
+
     // Prioritize headings from main content areas
     let content_selectors = vec![
         "main h1, main h2, main h3",
         "article h1, article h2, article h3",
         ".content h1, .content h2, .content h3",
         ".post h1, .post h2, .post h3",
-        "h1, h2, h3",  // Fallback to all headings
+        "h1, h2, h3", // Fallback to all headings
     ];
-    
+
     for selector_str in content_selectors {
         if let Ok(selector) = Selector::parse(selector_str) {
             for element in document.select(&selector) {
@@ -119,26 +125,20 @@ fn extract_headings(document: &Html) -> Vec<String> {
                 }
             }
             if !headings.is_empty() {
-                break;  // Stop if we found headings in semantic areas
+                break; // Stop if we found headings in semantic areas
             }
         }
     }
-    
+
     headings
 }
 
 fn extract_paragraphs(document: &Html) -> Vec<String> {
     let mut paragraphs = Vec::new();
-    
+
     // Prioritize paragraphs from main content
-    let selectors = vec![
-        "main p",
-        "article p",
-        ".content p",
-        ".post p",
-        "p",
-    ];
-    
+    let selectors = vec!["main p", "article p", ".content p", ".post p", "p"];
+
     for selector_str in selectors {
         if let Ok(selector) = Selector::parse(selector_str) {
             for element in document.select(&selector) {
@@ -157,7 +157,7 @@ fn extract_paragraphs(document: &Html) -> Vec<String> {
             }
         }
     }
-    
+
     paragraphs
 }
 
@@ -170,7 +170,7 @@ fn extract_lists(document: &Html) -> Vec<String> {
         .filter(|text| !text.is_empty() && !is_noise_text(text))
         .collect::<Vec<_>>()
         .into_iter()
-        .collect::<std::collections::HashSet<_>>()  // Deduplicate
+        .collect::<std::collections::HashSet<_>>() // Deduplicate
         .into_iter()
         .collect()
 }
@@ -178,9 +178,9 @@ fn extract_lists(document: &Html) -> Vec<String> {
 /// Detect and reject common noise patterns
 fn is_noise_text(text: &str) -> bool {
     let lower = text.to_lowercase();
-    
+
     // Reject if contains noise keywords
-    if lower.contains("cookie") 
+    if lower.contains("cookie")
         || lower.contains("subscribe")
         || lower.contains("newsletter")
         || lower.contains("sign up")
@@ -190,15 +190,16 @@ fn is_noise_text(text: &str) -> bool {
         || lower.contains("copyright")
         || lower.contains("all rights reserved")
         || lower.starts_with("skip to")
-        || lower.starts_with("menu") {
+        || lower.starts_with("menu")
+    {
         return true;
     }
-    
+
     // Reject if mostly special characters
     let alpha_count = text.chars().filter(|c| c.is_alphabetic()).count();
     if alpha_count < text.len() / 2 {
         return true;
     }
-    
+
     false
 }

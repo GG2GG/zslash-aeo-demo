@@ -1,0 +1,2 @@
+fn(axum::extract::State<AppState>) -> impl Future<Output = Result<Json<Vec<Project>>, (axum::http::StatusCode, std::string::String)>> {projects_handler}
+fn(axum::extract::State<AppState>) -> impl Future<Output = Result<Json<Vec<Project>>, (axum::http::StatusCode, std::string::String)>> {projects_handler}: Handler<_, _>

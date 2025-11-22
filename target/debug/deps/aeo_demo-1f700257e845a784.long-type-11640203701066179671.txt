@@ -1,0 +1,2 @@
+fn(axum::extract::State<AppState>, Json<AnalyzeRequest>) -> impl Future<Output = Result<Json<AnalysisResult>, (axum::http::StatusCode, std::string::String)>> {analyze_handler}
+fn(axum::extract::State<AppState>, Json<AnalyzeRequest>) -> impl Future<Output = Result<Json<AnalysisResult>, (axum::http::StatusCode, std::string::String)>> {analyze_handler}: Handler<_, _>
